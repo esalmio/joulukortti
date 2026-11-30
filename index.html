@@ -295,7 +295,9 @@
       year: "numeric",
       month: "numeric",
       day: "numeric",
-      minute: "numeric"
+      hour: "numeric",
+      minute: "numeric",
+      hourCycle: "h23"
     });
     const calendar = document.querySelector("#calendar");
     const videoPopup = document.querySelector("#video-popup");
@@ -354,8 +356,8 @@
       const now = currentHelsinkiTime();
 
       doors.forEach(({ article, button, link, missing, day }) => {
-        const passed = now.month > 11 || (now.month === 11 && now.day > day);
-        const unlocked = passed || (now.month === 11 && now.day === day && now.minute >= 1);
+        const passed = now.month > 12 || (now.month === 12 && now.day > day);
+        const unlocked = passed || (now.month === 12 && now.day === day && (now.hour > 9 || (now.hour === 9 && now.minute >= 0)));
         const href = links.get(day);
         if (passed) article.classList.add("open");
         article.classList.toggle("locked", !unlocked);
@@ -364,7 +366,7 @@
           ? `Luukku ${day}, avattu`
           : unlocked
             ? `Avaa luukku ${day}`
-            : `Luukku ${day}, avautuu ${day}. marraskuuta klo 00.01`);
+            : `Luukku ${day}, avautuu ${day}. joulukuuta klo 09.00`);
 
         if (href) {
           link.href = href;
