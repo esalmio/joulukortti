@@ -357,7 +357,7 @@
 
       doors.forEach(({ article, button, link, missing, day }) => {
         const passed = now.month > 12 || (now.month === 12 && now.day > day);
-        const unlocked = passed || (now.month === 12 && now.day === day && (now.hour > 9 || (now.hour === 9 && now.minute >= 0)));
+        const unlocked = passed || (now.month === 12 && now.day === day && (now.hour > 8 || (now.hour === 8 && now.minute >= 0)));
         const href = links.get(day);
         if (passed) article.classList.add("open");
         article.classList.toggle("locked", !unlocked);
@@ -366,7 +366,7 @@
           ? `Luukku ${day}, avattu`
           : unlocked
             ? `Avaa luukku ${day}`
-            : `Luukku ${day}, avautuu ${day}. joulukuuta klo 09.00`);
+            : `Luukku ${day}, avautuu ${day}. joulukuuta klo 08.00`);
 
         if (href) {
           link.href = href;
