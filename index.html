@@ -342,9 +342,9 @@
   <main>
     <section class="grid" id="calendar" aria-label="Joulukalenterin luukut"></section>
     <aside class="tonttu-daily" aria-label="Tontun päivittäinen yllätys">
-      <button class="tonttu-star" id="tonttu-star" type="button" aria-label="Avaa tämän päivän tonttuystävä">
+      <a class="tonttu-star" id="tonttu-star" href="#" target="_blank" rel="noopener noreferrer" aria-label="Avaa tämän päivän tonttuystävä">
         <span aria-hidden="true">★</span>
-      </button>
+      </a>
       <p class="tonttu-text">Tänään tonttu tekee...</p>
     </aside>
   </main>
@@ -590,16 +590,25 @@
       return picked;
     }
 
-    tonttuStar.addEventListener("click", () => {
+    function updateTonttuStar() {
       const link = dailyTonttuLink();
-      if (!link) return;
-      const newWindow = window.open("about:blank", "_blank");
-      if (newWindow) {
-        newWindow.opener = null;
-        newWindow.location.href = link;
+      if (link) {
+        tonttuStar.href = link;
+        tonttuStar.setAttribute("aria-disabled", "false");
       } else {
-        window.location.href = link;
+        tonttuStar.href = "#";
+        tonttuStar.setAttribute("aria-disabled", "true");
       }
+    }
+
+    tonttuStar.addEventListener("click", (event) => {
+      const link = dailyTonttuLink();
+      if (!link) {
+        event.preventDefault();
+        return;
+      }
+
+      tonttuStar.href = link;
     });
 
     fetch("./tonttu-linkit.txt", { cache: "no-store" })
@@ -611,6 +620,7 @@
         tonttuLinks = text.split(/\r?\n/)
           .map(line => line.trim())
           .filter(line => line && validLink(line));
+        updateTonttuStar();
         tonttuStar.disabled = tonttuLinks.length === 0;
       })
       .catch(() => {
