@@ -265,7 +265,70 @@
 
     .video-close:hover { background: rgb(255 255 255 / 20%); }
 
+    .tonttu-daily {
+      position: fixed;
+      z-index: 20;
+      left: 24px;
+      bottom: 18px;
+      width: 145px;
+      text-align: center;
+      filter: drop-shadow(0 8px 12px rgb(0 0 0 / 28%));
+    }
+
+    .tonttu-star {
+      display: grid;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto;
+      place-items: center;
+      border: 0;
+      color: #fff8df;
+      background: linear-gradient(145deg, #efd184, #bd8d32);
+      clip-path: polygon(50% 0%, 61% 34%, 98% 35%, 68% 57%, 79% 93%, 50% 72%, 21% 93%, 32% 57%, 2% 35%, 39% 34%);
+      cursor: pointer;
+      font: 700 27px/1 "Playfair Display", Georgia, serif;
+      filter: drop-shadow(0 4px 5px rgb(62 44 12 / 35%));
+      transition: transform 220ms ease, filter 220ms ease;
+    }
+
+    .tonttu-star:hover,
+    .tonttu-star:focus-visible {
+      transform: translateY(-5px) scale(1.05) rotate(-3deg);
+      filter: drop-shadow(0 10px 8px rgb(62 44 12 / 42%)) brightness(1.08);
+    }
+
+    .tonttu-star:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 7px;
+    }
+
+    .tonttu-text {
+      margin: 8px 0 0;
+      color: #fff8e8;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-shadow: 0 2px 6px rgb(0 0 0 / 72%);
+    }
+
     @media (max-width: 640px) {
+      .tonttu-daily {
+        left: 12px;
+        bottom: 12px;
+        width: 118px;
+      }
+
+      .tonttu-star {
+        width: 74px;
+        height: 74px;
+        font-size: 22px;
+      }
+
+      .tonttu-text {
+        font-size: 14px;
+      }
+
       .number { font-size: min(42px, calc(var(--door-size) * 0.78)); }
       #video-popup { padding: 44px 8px 8px; }
     }
@@ -278,7 +341,12 @@
 <body>
   <main>
     <section class="grid" id="calendar" aria-label="Joulukalenterin luukut"></section>
-    
+    <aside class="tonttu-daily" aria-label="Tontun päivittäinen yllätys">
+      <button class="tonttu-star" id="tonttu-star" type="button" aria-label="Avaa tämän päivän tonttuystävä">
+        <span aria-hidden="true">★</span>
+      </button>
+      <p class="tonttu-text">Tänään tonttu tekee...</p>
+    </aside>
   </main>
 
   <dialog id="video-popup" aria-label="YouTube-video">
@@ -500,6 +568,54 @@
 
     renderDoors();
     setInterval(renderDoors, 10_000);
+
+    let tonttuLinks = [];
+    const tonttuStar = document.querySelector("#tonttu-star");
+
+    function helsinkiDateKey() {
+      const now = currentHelsinkiTime();
+      return `${now.year}-${String(now.month).padStart(2, "0")}-${String(now.day).padStart(2, "0")}`;
+    }
+
+    function dailyTonttuLink() {
+      if (!tonttuLinks.length) return null;
+
+      const dateKey = helsinkiDateKey();
+      const storageKey = `tonttu-link-${dateKey}`;
+      const saved = localStorage.getItem(storageKey);
+      if (saved && tonttuLinks.includes(saved)) return saved;
+
+      const picked = tonttuLinks[Math.floor(Math.random() * tonttuLinks.length)];
+      localStorage.setItem(storageKey, picked);
+      return picked;
+    }
+
+    tonttuStar.addEventListener("click", () => {
+      const link = dailyTonttuLink();
+      if (!link) return;
+      const newWindow = window.open("about:blank", "_blank");
+      if (newWindow) {
+        newWindow.opener = null;
+        newWindow.location.href = link;
+      } else {
+        window.location.href = link;
+      }
+    });
+
+    fetch("./tonttu-linkit.txt", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error("Tonttulinkkitiedoston lataus epäonnistui");
+        return response.text();
+      })
+      .then(text => {
+        tonttuLinks = text.split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(line => line && validLink(line));
+        tonttuStar.disabled = tonttuLinks.length === 0;
+      })
+      .catch(() => {
+        tonttuStar.disabled = true;
+      });
   </script>
 </body>
 </html>
